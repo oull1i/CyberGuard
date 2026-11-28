@@ -170,4 +170,8 @@ python triage_lab.py batch input.csv -o batch-report.json
 python triage_lab.py evaluate labeled.csv -o evaluation.json
 ```
 
-Reports provide per-row heuristic evidence, confusion matrix, precision, recall, F1, specificity, ROC-AUC, coverage and a threshold sweep. The existing analyzer and production threshold are unchanged. URLs and hostnames are omitted from reports, and destinations are never opened. Use independently labeled, representative holdout data before making performance claims; the included integration tests use synthetic reserved URLs only. Exact duplicate evaluation inputs are rejected. Invalid inputs are counted and excluded from classifier metrics. The new functionality is CLI-only; no dashboard changes or trained classifier are included in this iteration.
+Reports provide per-row heuristic evidence, confusion matrix, precision, recall, F1, specificity, ROC-AUC, coverage and a threshold sweep. The existing analyzer and production threshold are unchanged. URLs and hostnames are omitted from reports, and destinations are never opened. Use independently labeled, representative holdout data before making performance claims; the included integration tests use synthetic reserved URLs only. Exact duplicate evaluation inputs are rejected. Invalid inputs are counted and excluded from classifier metrics. The CLI and local browser workspace both use the existing rule engine. No trained classifier is included.
+
+### Browser workspace
+
+Start the application normally, then select **Detection Lab** on the main page or navigate to `/lab`. Upload local files, review computed evidence and export JSON. No external network calls are made by this workspace. The browser page has smaller input limits than the CLI. The workspace is English-only and preserves the existing application's design and behavior elsewhere.
