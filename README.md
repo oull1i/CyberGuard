@@ -183,3 +183,7 @@ python ml_research.py training.csv holdout.csv -o ml-evaluation.json
 ```
 
 Both files use `url,label` with independently supplied phishing/benign labels. The local implementation learns logistic-regression coefficients from the nine existing binary features with L2 regularization. It evaluates the model and original rule baseline on a separate holdout and rejects exact hostname overlap. Related domains and campaign leakage are still possible. No dataset or trained model is bundled; unit tests use fictional reserved domains. Scores are uncalibrated and rounded for evaluation. The production scanner remains unchanged. No raw URL or hostname is exported.
+
+### Optional live URL reputation (CLI)
+
+Run `python reputation.py` after setting `WEB_RISK_API_KEY` securely in the current environment. Google Cloud Web Risk must be enabled and quota/billing may apply. Each query requires explicit consent to send the **complete URL, including its query string**, to Google's fixed Lookup endpoint. Do not send confidential or token-bearing URLs. The client never requests the submitted destination, keeps a bounded in-process positive cache until provider expiry, and reports match, no match, unavailable or not configured separately from the existing score. No key or raw URL is included in results. Provider calls are mocked in tests; live credentials have not been tested. See [Google Lookup documentation](https://docs.cloud.google.com/web-risk/docs/lookup-api).
