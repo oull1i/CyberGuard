@@ -1,0 +1,17 @@
+"use strict";
+(() => {
+const $=id=>document.getElementById(id);
+let result=null, filename="evidence.json";
+const status=$("advanced-status"), out=$("advanced-raw"), metrics=$("advanced-metrics"), save=$("advanced-export");
+function metric(label,value){const card=document.createElement("div"),n=document.createElement("strong"),t=document.createElement("span");card.className="metric";n.textContent=value??"N/A";t.textContent=label;card.append(n,t);metrics.append(card)}
+async function post(path,body,headers={}){const res=await fetch(path,{method:"POST",body,headers});const data=await res.json();if(!res.ok)throw Error(data.message||data.detail||"Request failed");return data}
+function file(id){const f=$(id).files[0];if(!f||f.size>1_000_000)throw Error("Select a file no larger than 1 MB.");return f}
+async function run(fn){const controls=document.querySelectorAll(".advanced button");controls.forEach(b=>b.disabled=true);result=null;status.textContent="Processing…";metrics.replaceChildren();out.textContent="No report";$("advanced-chart")?.replaceChildren();try{await fn();out.textContent=JSON.stringify(result,null,2);status.textContent="Evidence ready."}catch(e){result=null;status.textContent=e.message||"Analysis failed."}finally{controls.forEach(b=>b.disabled=false);save.disabled=!result}}
+save.addEventListener("click",()=>{if(!result)return;const url=URL.createObjectURL(new Blob([JSON.stringify(result,null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)});
+
+const pct=v=>typeof v==="number"?(100*v).toFixed(1)+"%":"N/A";
+function chart(label,a,b){const box=document.createElement("section"),h=document.createElement("h3");h.textContent=label;box.append(h);for(const [name,value] of [["ML",a],["Rules",b]]){const text=document.createElement("div");text.textContent=name+" · "+pct(value);box.append(text);if(typeof value==="number"){const bar=document.createElement("progress");bar.max=1;bar.value=value;bar.setAttribute("aria-label",label+" "+name);box.append(bar)}}$("advanced-chart").append(box)}
+$("ml-run").addEventListener("click",()=>run(async()=>{const body=new FormData();body.append("training",file("train"));body.append("holdout",file("holdout"));result=await post("/api/ml/benchmark",body);filename="cyberguard-ml.json";metric("Training rows",result.training_rows);metric("Holdout rows",result.holdout_rows);const a=result.holdout_model,b=result.holdout_rules;chart("ROC-AUC",a.roc_auc,b.roc_auc);for(const [label,key] of [["F1","f1"],["Recall","recall"],["Precision","precision"]])chart(label,a.production_high_threshold[key],b.production_high_threshold[key])}));
+fetch("/api/reputation/status").then(r=>r.json()).then(r=>{$("provider-status").textContent=r.configured?"API key configured. Live response not yet verified.":"API key not configured. Set WEB_RISK_API_KEY in the server environment."}).catch(()=>{$("provider-status").textContent="Configuration unavailable."});
+$("rep-run").addEventListener("click",()=>run(async()=>{if(!$("rep-consent").checked)throw Error("Explicit consent required.");result=await post("/api/reputation",JSON.stringify({url:$("rep-url").value,consent:true}),{"Content-Type":"application/json"});filename="cyberguard-reputation.json";metric("Provider status",result.status);metric("Threat types",result.threat_types.join(", ")||"None reported");$("rep-url").value="";$("rep-consent").checked=false}));
+})();
