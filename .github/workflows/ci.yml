@@ -21,3 +21,37 @@ jobs:
         run: node --check static/app.js
       - name: Run tests
         run: python -m pytest tests -q
+
+  browser:
+    name: Chromium browser smoke test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install runtime and browser
+        run: |
+          python -m pip install -r requirements.txt playwright
+          python -m playwright install --with-deps chromium
+      - name: Validate frontend scripts
+        run: |
+          node --check static/engineering.js
+          node --check static/advanced.js
+      - name: Exercise local browser
+        env:
+          APP_URL: http://127.0.0.1:5000
+          WEB_RISK_API_KEY: ''
+        run: |
+          python app.py >server.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          python scripts/browser_smoke.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: engineering-browser-evidence
+          path: |
+            engineering-*.png
+            server.log
+          if-no-files-found: ignore
