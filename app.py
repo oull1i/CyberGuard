@@ -74,6 +74,39 @@ def create_app(config: dict | None = None) -> Flask:
     def dashboard():
         return render_template("dashboard.html")
 
+
+    @app.get("/lab")
+    def lab():
+        return render_template("engineering.html")
+
+    @app.post("/api/lab")
+    def lab_scan():
+        import csv
+        import io
+        from triage_lab import scan_rows
+        upload = request.files.get("csv")
+        mode = request.form.get("mode")
+        if upload is None or mode not in ("batch", "evaluate"):
+            return jsonify(error="invalid_input", message="Provide a CSV and valid mode."), 400
+        try:
+            raw = upload.stream.read(1_000_001)
+            if len(raw) > 1_000_000:
+                return jsonify(error="size", message="Maximum CSV size is 1 MB."), 413
+            reader = csv.DictReader(io.StringIO(raw.decode("utf-8-sig"), newline=""))
+            required = {"url", "label"} if mode == "evaluate" else {"url"}
+            if not reader.fieldnames or not required.issubset(reader.fieldnames) or len(set(reader.fieldnames)) != len(reader.fieldnames):
+                raise ValueError("Missing or duplicate CSV columns.")
+            rows = []
+            for row in reader:
+                if len(rows) >= 1000 or None in row:
+                    raise ValueError("Maximum 1,000 rows; extra columns are invalid.")
+                rows.append(row)
+            if not rows:
+                raise ValueError("CSV has no data rows.")
+            return jsonify(scan_rows(rows, analyze, URLValidationError, labeled=mode == "evaluate"))
+        except (ValueError, UnicodeError, csv.Error):
+            return jsonify(error="invalid_csv", message="Invalid CSV: check columns, labels, duplicate URLs and row limits."), 400
+
     @app.get("/api/health")
     def health():
         return jsonify(status="ok", service="CyberGuard", mode="offline-heuristics", ai_optional=True)
