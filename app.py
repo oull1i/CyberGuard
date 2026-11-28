@@ -107,6 +107,47 @@ def create_app(config: dict | None = None) -> Flask:
         except (ValueError, UnicodeError, csv.Error):
             return jsonify(error="invalid_csv", message="Invalid CSV: check columns, labels, duplicate URLs and row limits."), 400
 
+    @app.post("/api/ml/benchmark")
+    def ml_benchmark():
+        import csv
+        import io
+        from ml_research import dataset_rows, benchmark_datasets
+        def read_dataset(name):
+            upload = request.files.get(name)
+            if upload is None:
+                raise ValueError("Both files are required.")
+            raw = upload.stream.read(1_000_001)
+            if len(raw) > 1_000_000:
+                raise ValueError("Maximum file size is 1 MB.")
+            reader = csv.DictReader(io.StringIO(raw.decode("utf-8-sig"), newline=""))
+            if not reader.fieldnames or not {"url", "label"}.issubset(reader.fieldnames) or len(set(reader.fieldnames)) != len(reader.fieldnames):
+                raise ValueError("Invalid CSV header.")
+            rows = []
+            for row in reader:
+                if len(rows) >= 1000 or None in row:
+                    raise ValueError("Invalid row or more than 1,000 rows.")
+                rows.append(row)
+            return dataset_rows(rows)
+        try:
+            return jsonify(benchmark_datasets(read_dataset("training"), read_dataset("holdout")))
+        except (ValueError, csv.Error):
+            return jsonify(error="invalid_dataset", message="Check CSV headers, labels, valid URLs, both classes, size limits and disjoint hostnames."), 400
+
+    @app.get("/api/reputation/status")
+    def reputation_status():
+        return jsonify(configured=bool(os.environ.get("WEB_RISK_API_KEY")))
+
+    @app.post("/api/reputation")
+    def reputation_lookup():
+        from reputation import Reputation
+        data = request.get_json(silent=True)
+        if not isinstance(data, dict) or data.get("consent") is not True:
+            return jsonify(error="consent_required", message="Explicit consent is required."), 403
+        try:
+            return jsonify(Reputation().lookup(data.get("url"), consent=True))
+        except URLValidationError:
+            return jsonify(error="invalid_url", message="Invalid HTTP(S) URL."), 400
+
     @app.get("/api/health")
     def health():
         return jsonify(status="ok", service="CyberGuard", mode="offline-heuristics", ai_optional=True)
