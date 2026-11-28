@@ -176,7 +176,7 @@ Reports provide per-row heuristic evidence, confusion matrix, precision, recall,
 
 Start the application normally, then select **Detection Lab** on the main page or navigate to `/lab`. Upload local files, review computed evidence and export JSON. No external network calls are made by this workspace. The browser page has smaller input limits than the CLI. The workspace is English-only and preserves the existing application's design and behavior elsewhere.
 
-### Experimental ML benchmark (CLI)
+### Experimental ML benchmark (browser and CLI)
 
 ```powershell
 python ml_research.py training.csv holdout.csv -o ml-evaluation.json
@@ -184,6 +184,10 @@ python ml_research.py training.csv holdout.csv -o ml-evaluation.json
 
 Both files use `url,label` with independently supplied phishing/benign labels. The local implementation learns logistic-regression coefficients from the nine existing binary features with L2 regularization. It evaluates the model and original rule baseline on a separate holdout and rejects exact hostname overlap. Related domains and campaign leakage are still possible. No dataset or trained model is bundled; unit tests use fictional reserved domains. Scores are uncalibrated and rounded for evaluation. The production scanner remains unchanged. No raw URL or hostname is exported.
 
-### Optional live URL reputation (CLI)
+### Optional live URL reputation (browser and CLI)
 
 Run `python reputation.py` after setting `WEB_RISK_API_KEY` securely in the current environment. Google Cloud Web Risk must be enabled and quota/billing may apply. Each query requires explicit consent to send the **complete URL, including its query string**, to Google's fixed Lookup endpoint. Do not send confidential or token-bearing URLs. The client never requests the submitted destination, keeps a bounded in-process positive cache until provider expiry, and reports match, no match, unavailable or not configured separately from the existing score. No key or raw URL is included in results. Provider calls are mocked in tests; live credentials have not been tested. See [Google Lookup documentation](https://docs.cloud.google.com/web-risk/docs/lookup-api).
+
+### Advanced browser tools
+
+Open **Detection Lab** (`/lab`) and scroll to **Advanced intelligence**. Upload separate training and holdout CSVs (max 1 MB and 1,000 rows each) to compute a local experimental model and compare F1, recall, precision and ROC-AUC against the rule baseline. The trained weights are returned as research evidence; the production scanner remains rule-based. The optional Google Web Risk section requires a server-side API key and per-request explicit consent. The web endpoint uses a fresh reputation client per request; the CLI session can retain its in-memory positive cache. No live provider verification is claimed.
