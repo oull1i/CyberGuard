@@ -14,8 +14,12 @@ KEYS = tuple(WEIGHTS)
 
 
 def dataset(path: Path) -> tuple[list, set]:
+    return dataset_rows(read_csv(path, labeled=True))
+
+
+def dataset_rows(source) -> tuple[list, set]:
     rows, hosts, urls = [], set(), set()
-    for row in read_csv(path, labeled=True):
+    for row in source:
         label = (row.get("label") or "").strip().lower()
         if label not in {"phishing", "benign"}:
             raise ValueError("Labels must be phishing or benign.")
@@ -53,8 +57,12 @@ def train(rows: list, epochs: int = 200, rate: float = .5, l2: float = .01) -> l
 
 
 def benchmark(train_path: Path, holdout_path: Path) -> dict:
-    training, train_hosts = dataset(train_path)
-    holdout, test_hosts = dataset(holdout_path)
+    return benchmark_datasets(dataset(train_path), dataset(holdout_path))
+
+
+def benchmark_datasets(training_data, holdout_data) -> dict:
+    training, train_hosts = training_data
+    holdout, test_hosts = holdout_data
     if train_hosts & test_hosts:
         raise ValueError("Exact hostname overlap between training and holdout; separate the datasets.")
     weights = train(training)
