@@ -159,3 +159,15 @@ Run tests locally after installing requirements: `python -m pip install pytest '
 - Design guidelines influenced by [UI/UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) (MIT); **original source code** is CyberGuard's own frontend implementation.
 
 **License:** MIT · See [LICENSE](LICENSE).
+
+
+## Engineering upgrade — Detection Evaluation Lab
+
+Batch-scan local CSVs (`url`) or evaluate labeled CSVs (`url,label`, with `phishing` / `benign` labels):
+
+```powershell
+python triage_lab.py batch input.csv -o batch-report.json
+python triage_lab.py evaluate labeled.csv -o evaluation.json
+```
+
+Reports provide per-row heuristic evidence, confusion matrix, precision, recall, F1, specificity, ROC-AUC, coverage and a threshold sweep. The existing analyzer and production threshold are unchanged. URLs and hostnames are omitted from reports, and destinations are never opened. Use independently labeled, representative holdout data before making performance claims; the included integration tests use synthetic reserved URLs only. Exact duplicate evaluation inputs are rejected. Invalid inputs are counted and excluded from classifier metrics. The new functionality is CLI-only; no dashboard changes or trained classifier are included in this iteration.
