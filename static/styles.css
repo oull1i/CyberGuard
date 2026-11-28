@@ -448,3 +448,14 @@ body[data-page="dashboard"] {background:radial-gradient(circle at 58% -22%,rgba(
 @media(max-width:700px){.studio-main{padding:28px 16px 70px}.studio-intro{align-items:flex-start;flex-wrap:wrap}.studio-intro h1{font-size:clamp(35px,9vw,47px)}.studio-statusbar{padding:12px}.studio-toolbar{display:block}.studio-tabs{width:100%;gap:2px}.studio-tab{padding:12px 11px;font-size:11px}.studio-section-intro{display:block}.studio-tech-chip{display:inline-block;margin-top:14px}.studio-score-core{gap:18px}.studio-score-core .mini-gauge{height:150px;width:150px;flex-basis:150px;padding:10px}.studio-score-core .mini-gauge strong{font-size:40px}.studio-hero-grid>.ops-panel,.studio-secondary-grid>.ops-panel,.studio-analysis-grid>.ops-panel,.studio-knowledge-layout>.ops-panel,.studio-llm-grid>.ops-panel{padding:18px}.rag-document-grid{grid-template-columns:1fr}.studio-history-cards{gap:8px}.studio-history-cards>.ops-panel{padding:15px}.studio-kpi{font-size:30px}.studio-history-table,.studio-trend-panel{padding:17px}.studio-tab .tab-label-mini{font-size:8px}}
 @media(max-width:480px){.studio-score-core{align-items:center;flex-direction:column;text-align:center}.studio-score-copy h3{font-size:22px}.studio-score-core .mini-gauge{width:166px;height:166px;flex-basis:166px}.studio-assessment-footer{flex-wrap:wrap}.studio-findings-card .finding-cards{grid-template-columns:1fr}.studio-statusbar{font-size:9px}.studio-history-cards{grid-template-columns:1fr 1fr}.studio-history-cards>.ops-panel:last-child{grid-column:span 2}.studio-action-copy{font-size:18px}.studio-application .app-header .identity-suffix{display:none}.studio-application .app-header .identity small{font-size:8px}.studio-application .system-chip{display:none}}
 @media(prefers-reduced-motion:reduce){.studio-panel,.contribution-fill{animation:none!important}.studio-tab,.rag-reference-card{transition:none!important}}
+
+/* Cinematic finishing layer — original controls and analysis contracts remain unchanged. */
+body{background:radial-gradient(ellipse at 78% 4%,#26215366,transparent 52%),radial-gradient(ellipse at 15% 70%,#13283d38,transparent 55%),#080b16}
+.app-header{background:linear-gradient(100deg,#121628f5,#0c101af5);box-shadow:0 8px 28px #0002}
+.surface,.ops-panel{background-image:linear-gradient(145deg,#929aff0b,transparent 54%);box-shadow:0 12px 40px #0003,inset 0 1px 0 #a7a4ff12}
+.security-art{perspective:900px}
+.security-svg{transform-style:preserve-3d;animation:cinema-float 8s ease-in-out infinite}
+@keyframes cinema-float{0%,100%{transform:translateY(0) rotateY(-4deg)}50%{transform:translateY(-8px) rotateY(4deg)}}
+.header-tabs{flex-wrap:wrap}
+@media(max-width:700px){.header-tabs .header-tab{padding:7px 8px}}
+@media(prefers-reduced-motion:reduce){.security-svg{animation:none!important}html{scroll-behavior:auto}}
